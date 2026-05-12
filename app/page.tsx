@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { PostGrid } from "@/components/post/PostGrid";
-import { MOCK_POSTS } from "@/lib/mock-data";
+import { getPosts } from "@/lib/supabase/queries";
 import { CATEGORY_LABEL, CATEGORY_DESC, type Category } from "@/lib/types";
 
 const CATEGORIES: Category[] = ["bunyang", "request", "commission"];
 
-export default function HomePage() {
-  const latest = [...MOCK_POSTS]
-    .sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt))
-    .slice(0, 8);
+export const revalidate = 30;
+
+export default async function HomePage() {
+  const latest = await getPosts({ limit: 8 });
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">

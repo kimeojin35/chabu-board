@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { PostGrid } from "@/components/post/PostGrid";
-import { getPostsByCategory } from "@/lib/mock-data";
+import { getPosts } from "@/lib/supabase/queries";
 import {
   CATEGORY_DESC,
   CATEGORY_LABEL,
@@ -15,6 +15,8 @@ function isCategory(value: string): value is Category {
   return (VALID as string[]).includes(value);
 }
 
+export const revalidate = 30;
+
 export default async function BoardPage({
   params,
 }: {
@@ -23,9 +25,7 @@ export default async function BoardPage({
   const { category } = await params;
   if (!isCategory(category)) notFound();
 
-  const posts = getPostsByCategory(category).sort(
-    (a, b) => +new Date(b.createdAt) - +new Date(a.createdAt),
-  );
+  const posts = await getPosts({ category });
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -61,8 +61,4 @@ export default async function BoardPage({
       <PostGrid posts={posts} />
     </div>
   );
-}
-
-export function generateStaticParams() {
-  return VALID.map((c) => ({ category: c }));
 }

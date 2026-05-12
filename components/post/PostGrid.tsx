@@ -1,7 +1,7 @@
 import { PostCard } from "./PostCard";
-import type { Post } from "@/lib/types";
+import type { PostWithAuthor } from "@/lib/types";
 
-export function PostGrid({ posts }: { posts: Post[] }) {
+export function PostGrid({ posts }: { posts: PostWithAuthor[] }) {
   if (posts.length === 0) {
     return (
       <div className="rounded-md border border-dashed py-16 text-center text-sm text-muted-foreground">

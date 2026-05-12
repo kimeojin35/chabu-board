@@ -4,10 +4,9 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { PostGrid } from "@/components/post/PostGrid";
 import {
-  findUserByUsername,
   getPostsByAuthor,
-  MOCK_USERS,
-} from "@/lib/mock-data";
+  getProfileByUsername,
+} from "@/lib/supabase/queries";
 
 export default async function ProfilePage({
   params,
@@ -15,24 +14,24 @@ export default async function ProfilePage({
   params: Promise<{ username: string }>;
 }) {
   const { username } = await params;
-  const user = findUserByUsername(username);
+  const user = await getProfileByUsername(username);
   if (!user) notFound();
 
-  const posts = getPostsByAuthor(user.id).sort(
-    (a, b) => +new Date(b.createdAt) - +new Date(a.createdAt),
-  );
+  const posts = await getPostsByAuthor(user.id);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <header className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
         <Avatar className="h-24 w-24">
-          <AvatarImage src={user.avatarUrl} alt={user.displayName} />
-          <AvatarFallback>{user.displayName[0]}</AvatarFallback>
+          <AvatarImage src={user.avatar_url ?? undefined} alt={user.display_name} />
+          <AvatarFallback>{user.display_name[0]}</AvatarFallback>
         </Avatar>
         <div className="flex-1 text-center sm:text-left">
-          <h1 className="text-2xl font-bold">{user.displayName}</h1>
+          <h1 className="text-2xl font-bold">{user.display_name}</h1>
           <p className="text-sm text-muted-foreground">@{user.username}</p>
-          <p className="mt-3 text-sm whitespace-pre-wrap">{user.bio}</p>
+          {user.bio && (
+            <p className="mt-3 text-sm whitespace-pre-wrap">{user.bio}</p>
+          )}
           <div className="mt-3 flex flex-wrap justify-center gap-2 text-xs sm:justify-start">
             {user.twitter && (
               <Link
@@ -79,8 +78,4 @@ export default async function ProfilePage({
       </section>
     </div>
   );
-}
-
-export function generateStaticParams() {
-  return MOCK_USERS.map((u) => ({ username: u.username }));
 }

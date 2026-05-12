@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useActionState, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { createPost, type PostFormState } from "@/app/posts/actions";
 import {
   CATEGORY_DESC,
   CATEGORY_LABEL,
@@ -28,19 +29,16 @@ function isCategory(v: string | null): v is Category {
 }
 
 export function NewPostForm() {
-  const router = useRouter();
   const search = useSearchParams();
   const initial = search.get("category");
   const [category, setCategory] = useState<Category>(
     isCategory(initial) ? initial : "bunyang",
   );
   const [priceType, setPriceType] = useState<PriceType>("paid");
-
-  function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    alert("(샘플) Phase B 에서 Supabase 연동 후 실제 저장됩니다.");
-    router.push(`/board/${category}`);
-  }
+  const [state, action, pending] = useActionState<PostFormState, FormData>(
+    createPost,
+    null,
+  );
 
   return (
     <>
@@ -61,11 +59,15 @@ export function NewPostForm() {
         {CATEGORY_DESC[category]}
       </p>
 
-      <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-5">
+      <form action={action} className="mt-6 flex flex-col gap-5">
+        <input type="hidden" name="category" value={category} />
+        <input type="hidden" name="priceType" value={priceType} />
+
         <div>
           <Label htmlFor="title">제목</Label>
           <Input
             id="title"
+            name="title"
             required
             placeholder={
               category === "bunyang"
@@ -79,16 +81,16 @@ export function NewPostForm() {
         </div>
 
         <div>
-          <Label htmlFor="images">이미지 (최대 8장)</Label>
-          <Input
+          <Label htmlFor="images">이미지 URL (줄바꿈으로 여러 장)</Label>
+          <Textarea
             id="images"
-            type="file"
-            multiple
-            accept="image/*"
+            name="images"
+            rows={3}
+            placeholder={"https://example.com/image1.jpg\nhttps://example.com/image2.jpg"}
             className="mt-2"
           />
           <p className="mt-1 text-xs text-muted-foreground">
-            첫 번째 이미지가 썸네일로 사용됩니다.
+            첫 URL이 썸네일로 사용됩니다. 파일 업로드는 Phase B-3에서 지원합니다.
           </p>
         </div>
 
@@ -114,6 +116,7 @@ export function NewPostForm() {
               <Label htmlFor="price">시작 가격 (원)</Label>
               <Input
                 id="price"
+                name="price"
                 type="number"
                 min={0}
                 placeholder="예) 15000"
@@ -130,23 +133,39 @@ export function NewPostForm() {
             </legend>
             <div>
               <Label htmlFor="charName">이름</Label>
-              <Input id="charName" placeholder="예) 루나" className="mt-2" />
+              <Input
+                id="charName"
+                name="charName"
+                placeholder="예) 루나"
+                className="mt-2"
+              />
             </div>
             <div>
               <Label htmlFor="charGender">성별</Label>
-              <Input id="charGender" placeholder="예) 여" className="mt-2" />
+              <Input
+                id="charGender"
+                name="charGender"
+                placeholder="예) 여"
+                className="mt-2"
+              />
             </div>
             <div>
               <Label htmlFor="charSpecies">종족</Label>
               <Input
                 id="charSpecies"
+                name="charSpecies"
                 placeholder="예) 토끼 수인"
                 className="mt-2"
               />
             </div>
             <div>
               <Label htmlFor="charAge">나이</Label>
-              <Input id="charAge" placeholder="예) 18세" className="mt-2" />
+              <Input
+                id="charAge"
+                name="charAge"
+                placeholder="예) 18세"
+                className="mt-2"
+              />
             </div>
           </fieldset>
         )}
@@ -155,6 +174,7 @@ export function NewPostForm() {
           <Label htmlFor="tags">태그 (쉼표로 구분)</Label>
           <Input
             id="tags"
+            name="tags"
             placeholder="예) 수인, 여캐, 양도가능"
             className="mt-2"
           />
@@ -164,18 +184,23 @@ export function NewPostForm() {
           <Label htmlFor="body">본문</Label>
           <Textarea
             id="body"
-            required
+            name="body"
             rows={8}
             placeholder="설명, 신청 양식, 주의사항 등을 자유롭게 작성하세요."
             className="mt-2"
           />
         </div>
 
+        {state?.error && (
+          <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {state.error}
+          </p>
+        )}
+
         <div className="flex justify-end gap-2">
-          <Button type="button" variant="ghost" onClick={() => router.back()}>
-            취소
+          <Button type="submit" disabled={pending}>
+            {pending ? "등록 중..." : "등록"}
           </Button>
-          <Button type="submit">등록</Button>
         </div>
       </form>
     </>

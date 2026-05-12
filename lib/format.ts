@@ -1,7 +1,7 @@
-import type { Post } from "./types";
+import type { PostRow } from "./types";
 
-export function priceLabel(post: Post) {
-  switch (post.priceType) {
+export function priceLabel(post: Pick<PostRow, "price_type" | "price">) {
+  switch (post.price_type) {
     case "free":
       return "무료";
     case "negotiable":

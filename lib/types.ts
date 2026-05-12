@@ -1,4 +1,7 @@
+import type { Database } from "@/lib/supabase/database.types";
+
 export type Category = "bunyang" | "request" | "commission";
+export type PriceType = "free" | "paid" | "negotiable";
 
 export const CATEGORY_LABEL: Record<Category, string> = {
   bunyang: "캐분양",
@@ -12,45 +15,9 @@ export const CATEGORY_DESC: Record<Category, string> = {
   commission: "유료 그림 의뢰 모집/신청",
 };
 
-export type PriceType = "free" | "paid" | "negotiable";
+export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
+export type PostRow = Database["public"]["Tables"]["posts"]["Row"];
+export type CommentRow = Database["public"]["Tables"]["comments"]["Row"];
 
-export type User = {
-  id: string;
-  username: string;
-  displayName: string;
-  avatarUrl: string;
-  bio: string;
-  twitter?: string;
-  pixiv?: string;
-  postype?: string;
-};
-
-export type Post = {
-  id: string;
-  category: Category;
-  title: string;
-  body: string;
-  images: string[];
-  tags: string[];
-  priceType: PriceType;
-  price?: number;
-  authorId: string;
-  createdAt: string;
-  likes: number;
-  comments: number;
-  status: "open" | "closed";
-  characterMeta?: {
-    name?: string;
-    gender?: string;
-    species?: string;
-    age?: string;
-  };
-};
-
-export type Comment = {
-  id: string;
-  postId: string;
-  authorId: string;
-  body: string;
-  createdAt: string;
-};
+export type PostWithAuthor = PostRow & { author: Profile | null };
+export type CommentWithAuthor = CommentRow & { author: Profile | null };
